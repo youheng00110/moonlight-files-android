@@ -22,6 +22,8 @@
     <string name="pcview_menu_delete_pc">Delete PC</string>
     <string name="pcview_menu_test_network">Test Network Connection</string>
     <string name="pcview_menu_details">View Details</string>
+    <string name="pcview_menu_files">Files</string>
+    <string name="pcview_files_unavailable">Install or enable Material Files, then add your computer’s shared folder to download files.</string>
     <string name="pcview_menu_eol">NVIDIA GameStream End-of-Service</string>
 
     <!-- Network test strings -->

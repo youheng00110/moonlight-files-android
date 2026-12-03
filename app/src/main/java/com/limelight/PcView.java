@@ -31,6 +31,7 @@ import com.limelight.utils.UiHelper;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.Service;
+import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.ServiceConnection;
@@ -119,6 +120,8 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     private final static int FULL_APP_LIST_ID = 9;
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
+    private final static int FILES_ID = 12;
+    private final static String MATERIAL_FILES_PACKAGE = "me.zhanghai.android.files";
 
     private void initializeViews() {
         setContentView(R.layout.activity_pc_view);
@@ -382,6 +385,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         menu.add(Menu.NONE, TEST_NETWORK_ID, 5, getResources().getString(R.string.pcview_menu_test_network));
         menu.add(Menu.NONE, DELETE_ID, 6, getResources().getString(R.string.pcview_menu_delete_pc));
         menu.add(Menu.NONE, VIEW_DETAILS_ID, 7,  getResources().getString(R.string.pcview_menu_details));
+        menu.add(Menu.NONE, FILES_ID, 8, R.string.pcview_menu_files);
     }
 
     @Override
@@ -666,6 +670,21 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             case VIEW_DETAILS_ID:
                 Dialog.displayDialog(PcView.this, getResources().getString(R.string.title_details), computer.details.toString(), false);
                 return true;
+
+            case FILES_ID: {
+                Intent filesIntent = getPackageManager().getLaunchIntentForPackage(MATERIAL_FILES_PACKAGE);
+                if (filesIntent != null) {
+                    try {
+                        startActivity(filesIntent);
+                        return true;
+                    } catch (ActivityNotFoundException e) {
+                        // The file manager may have been removed or disabled since the lookup.
+                    }
+                }
+                Dialog.displayDialog(this, getString(R.string.pcview_menu_files),
+                        getString(R.string.pcview_files_unavailable), false);
+                return true;
+            }
 
             case TEST_NETWORK_ID:
                 ServerHelper.doNetworkTest(PcView.this);

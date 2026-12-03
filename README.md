@@ -1,14 +1,14 @@
 # Moonlight Files
 
-Moonlight Files 是基于 Moonlight Android v12.2 的修改版。在平板上长按电脑卡片，点 **文件**，即可打开 Material Files 浏览电脑共享的目录，把文件下载到平板。远程桌面仍由 Moonlight 和 Sunshine 提供。
+Moonlight Files 把 Moonlight Android v12.2 和 Material Files v1.7.5 集成到同一个 Android 应用。点进已配对的电脑，应用网格里的 **文件** 图标与 **Desktop**、**Steam** 等串流入口并排。点 **文件** 就能在应用内浏览共享目录、把文件复制到平板。
 
 ## 怎么用
 
-1. 在平板安装 **Moonlight Files** 和 [Material Files](https://github.com/zhanghai/MaterialFiles/releases/latest)。非 Root 调试版使用包名 `com.limelight.files`，可与官方版一起安装。需要串流时，在新版里重新添加电脑并完成配对。
-2. 根据两台设备的网络位置，在 Material Files 中添加下面的一种共享。
-3. 回到 Moonlight Files，长按电脑卡片，选择 **文件**。在 Material Files 打开已添加的共享，选中文件并复制到平板本地的 **下载** 目录。
+1. 在平板安装 **Moonlight Files**。从 v12.2 的文件入口版升级时，可以用同一签名的 APK 覆盖安装，保留原来的配对记录。首次安装时先添加电脑并配对。
+2. 点进电脑，在应用列表点 **文件**，根据两台设备的网络位置添加下面的一种共享。
+3. 打开已添加的共享，选中文件并复制到平板本地的 **下载** 目录。如果系统询问文件访问权限，可以在平板上授权后再复制。
 
-「文件」入口负责打开 Material Files。首次添加共享和每次复制文件都在 Material Files 中完成。电脑端可给共享设置只读权限，平板仍然可以下载文件。
+文件管理器已随 APK 打包。首次需要添加 Windows 共享。电脑端可给共享设置只读权限，平板仍可以下载文件。
 
 ## 配置文件共享
 
@@ -22,7 +22,7 @@ Moonlight Files 是基于 Moonlight Android v12.2 的修改版。在平板上长
 
 ## 从源码构建
 
-需要 JDK 17、Android SDK Platform 37.0、Build-Tools 36.0.0 和 NDK `29.0.14206865`。仓库的 Gradle Wrapper 使用 Gradle `9.7.1`。
+需要 JDK 17、Android SDK Platform 37.2、Build-Tools 36.0.0 和 37.0.0、NDK `29.0.14206865`、CMake `3.22.1`。仓库的 Gradle Wrapper 使用 Gradle `9.7.1`。集成版最低支持 Android 6.0。
 
 在仓库根目录初始化原生库子模块，配置 `ANDROID_HOME` 指向本机 Android SDK，再运行以下命令。
 
@@ -35,4 +35,4 @@ APK 会生成在 `app/build/outputs/apk/nonRoot/debug/`。
 
 ## 上游与许可证
 
-本项目是 [Moonlight Android v12.2](https://github.com/moonlight-stream/moonlight-android/releases/tag/v12.2) 的非官方修改版。原项目说明及作者名单见 [上游 README](README.upstream.md)，源代码按 [GPL-3.0](LICENSE.txt) 提供。
+本项目基于 [Moonlight Android v12.2](https://github.com/moonlight-stream/moonlight-android/releases/tag/v12.2)，内置由 Hai Zhang 开发的 [Material Files v1.7.5](https://github.com/zhanghai/MaterialFiles/releases/tag/v1.7.5)。Moonlight 的作者名单见 [上游 README](README.upstream.md)。两部分的许可证分别见 [Moonlight GPL-3.0](LICENSE.txt) 和 [Material Files GPL-3.0](materialfiles/LICENSE)。

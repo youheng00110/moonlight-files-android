@@ -49,6 +49,8 @@ import android.widget.AdapterView.AdapterContextMenuInfo;
 
 import org.xmlpull.v1.XmlPullParserException;
 
+import me.zhanghai.android.files.filelist.FileListActivity;
+
 public class AppView extends Activity implements AdapterFragmentCallbacks {
     private AppGridAdapter appGridAdapter;
     private String uuidString;
@@ -394,6 +396,9 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
 
         AdapterContextMenuInfo info = (AdapterContextMenuInfo) menuInfo;
         AppObject selectedApp = (AppObject) appGridAdapter.getItem(info.position);
+        if (selectedApp == null) {
+            return;
+        }
 
         menu.setHeaderTitle(selectedApp.app.getAppName());
 
@@ -439,6 +444,9 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
     public boolean onContextItemSelected(MenuItem item) {
         AdapterContextMenuInfo info = (AdapterContextMenuInfo) item.getMenuInfo();
         final AppObject app = (AppObject) appGridAdapter.getItem(info.position);
+        if (app == null) {
+            return false;
+        }
         switch (item.getItemId()) {
             case START_WITH_QUIT:
                 // Display a confirmation dialog first
@@ -512,7 +520,7 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                 boolean updated = false;
 
                     // Look through our current app list to tag the running app
-                for (int i = 0; i < appGridAdapter.getCount(); i++) {
+                for (int i = 0; i < appGridAdapter.getStreamAppCount(); i++) {
                     AppObject existingApp = (AppObject) appGridAdapter.getItem(i);
 
                     // There can only be one or zero apps running.
@@ -554,7 +562,7 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                     boolean foundExistingApp = false;
 
                     // Try to update an existing app in the list first
-                    for (int i = 0; i < appGridAdapter.getCount(); i++) {
+                    for (int i = 0; i < appGridAdapter.getStreamAppCount(); i++) {
                         AppObject existingApp = (AppObject) appGridAdapter.getItem(i);
                         if (existingApp.app.getAppId() == app.getAppId()) {
                             // Found the app; update its properties
@@ -583,7 +591,7 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
 
                 // Next handle app removals
                 int i = 0;
-                while (i < appGridAdapter.getCount()) {
+                while (i < appGridAdapter.getStreamAppCount()) {
                     boolean foundExistingApp = false;
                     AppObject existingApp = (AppObject) appGridAdapter.getItem(i);
 
@@ -631,6 +639,10 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
             public void onItemClick(AdapterView<?> arg0, View arg1, int pos,
                                     long id) {
                 AppObject app = (AppObject) appGridAdapter.getItem(pos);
+                if (app == null) {
+                    startActivity(new Intent(AppView.this, FileListActivity.class));
+                    return;
+                }
 
                 // Only open the context menu if something is running, otherwise start it
                 if (lastRunningAppId != 0) {

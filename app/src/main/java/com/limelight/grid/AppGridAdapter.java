@@ -160,8 +160,41 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
         allApps.clear();
     }
 
+    public int getStreamAppCount() {
+        // Server app updates only iterate these items. The last grid entry is local.
+        return super.getCount();
+    }
+
+    @Override
+    public int getCount() {
+        return getStreamAppCount() + 1;
+    }
+
+    @Override
+    public AppView.AppObject getItem(int position) {
+        return position == getStreamAppCount() ? null : super.getItem(position);
+    }
+
+    @Override
+    public int getViewTypeCount() {
+        return 2;
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        return position == getStreamAppCount() ? 1 : 0;
+    }
+
     @Override
     public void populateView(View parentView, ImageView imgView, ProgressBar prgView, TextView txtView, ImageView overlayView, AppView.AppObject obj) {
+        if (obj == null) {
+            imgView.setImageResource(R.drawable.app_grid_files_background);
+            overlayView.setImageResource(me.zhanghai.android.files.R.drawable.directory_icon_white_24dp);
+            overlayView.setVisibility(View.VISIBLE);
+            txtView.setText(R.string.applist_files);
+            return;
+        }
+
         // Let the cached asset loader handle it
         loader.populateImageView(obj.app, imgView, txtView);
 

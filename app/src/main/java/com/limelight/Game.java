@@ -40,6 +40,7 @@ import com.limelight.utils.UiHelper;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.PictureInPictureParams;
 import android.app.Service;
 import android.content.ComponentName;
@@ -75,6 +76,8 @@ import android.view.View.OnTouchListener;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -144,6 +147,8 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     private boolean isHidingOverlays;
     private TextView notificationOverlayView;
+    private TextView mouseSpeedButton;
+    private float mouseSpeed = 1.0f;
     private int requestedNotificationOverlayVisibility = View.GONE;
     private TextView performanceOverlayView;
 
@@ -269,6 +274,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         }
 
         notificationOverlayView = findViewById(R.id.notificationOverlay);
+        mouseSpeedButton = findViewById(R.id.mouseSpeedButton);
+        mouseSpeed = getPreferences(MODE_PRIVATE).getFloat("stream_mouse_speed", 1.0f);
+        mouseSpeedButton.setVisibility(View.VISIBLE);
+        mouseSpeedButton.setOnClickListener(v -> showMouseSpeedDialog());
 
         performanceOverlayView = findViewById(R.id.performanceOverlay);
 
@@ -1846,8 +1855,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                 // significantly different than before.
                 if (inputCaptureProvider.eventHasRelativeMouseAxes(event)) {
                     // Send the deltas straight from the motion event
-                    short deltaX = (short)inputCaptureProvider.getRelativeAxisX(event);
-                    short deltaY = (short)inputCaptureProvider.getRelativeAxisY(event);
+                    float sensitivity = event.getSource() == InputDevice.SOURCE_TOUCHPAD ? mouseSpeed : 1.0f;
+                    short deltaX = (short)(inputCaptureProvider.getRelativeAxisX(event) * sensitivity);
+                    short deltaY = (short)(inputCaptureProvider.getRelativeAxisY(event) * sensitivity);
 
                     if (deltaX != 0 || deltaY != 0) {
                         if (prefConfig.absoluteMouseMode) {
@@ -1896,9 +1906,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                 }
 
                 if (event.getActionMasked() == MotionEvent.ACTION_SCROLL) {
-                    // Send the vertical scroll packet
-                    conn.sendMouseHighResScroll((short)(event.getAxisValue(MotionEvent.AXIS_VSCROLL) * 120));
-                    conn.sendMouseHighResHScroll((short)(event.getAxisValue(MotionEvent.AXIS_HSCROLL) * 120));
+                    float scrollSensitivity = eventSource == InputDevice.SOURCE_TOUCHPAD ? mouseSpeed : 1.0f;
+                    conn.sendMouseHighResScroll((short)(event.getAxisValue(MotionEvent.AXIS_VSCROLL) * 120 * scrollSensitivity));
+                    conn.sendMouseHighResHScroll((short)(event.getAxisValue(MotionEvent.AXIS_HSCROLL) * 120 * scrollSensitivity));
                 }
 
                 if ((changedButtons & MotionEvent.BUTTON_PRIMARY) != 0) {
@@ -2580,6 +2590,34 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     @Override
     public void mouseMove(int deltaX, int deltaY) {
         conn.sendMouseMove((short) deltaX, (short) deltaY);
+    }
+
+    private void showMouseSpeedDialog() {
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        int padding = (int)(24 * getResources().getDisplayMetrics().density);
+        content.setPadding(padding, padding, padding, 0);
+        TextView value = new TextView(this);
+        SeekBar seekBar = new SeekBar(this);
+        seekBar.setMax(250);
+        seekBar.setProgress(Math.round((mouseSpeed - 0.5f) * 100));
+        value.setText(getString(R.string.stream_mouse_speed_value, mouseSpeed));
+        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                mouseSpeed = 0.5f + progress / 100.0f;
+                value.setText(getString(R.string.stream_mouse_speed_value, mouseSpeed));
+                getPreferences(MODE_PRIVATE).edit().putFloat("stream_mouse_speed", mouseSpeed).apply();
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        content.addView(value);
+        content.addView(seekBar);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.stream_mouse_speed)
+                .setView(content)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     @Override
